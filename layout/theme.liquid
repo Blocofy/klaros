@@ -33,39 +33,35 @@
     case hf
       when 'playfair'
         assign head_stack = "'Playfair Display', Georgia, serif"
-        assign head_param = 'Playfair+Display:wght@400;500;600;700'
+        assign head_key = 'playfair'
       when 'fraunces'
         assign head_stack = "'Fraunces', Georgia, serif"
-        assign head_param = 'Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600'
+        assign head_key = 'fraunces-opsz'
       when 'lora'
         assign head_stack = "'Lora', Georgia, serif"
-        assign head_param = 'Lora:wght@400;500;600;700'
+        assign head_key = 'lora'
       when 'inter'
         assign head_stack = "'Inter', system-ui, sans-serif"
-        assign head_param = 'Inter:wght@400;500;600;700'
+        assign head_key = 'inter'
       else
         assign head_stack = "'Newsreader', Georgia, serif"
-        assign head_param = 'Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600'
+        assign head_key = 'newsreader-opsz'
     endcase
     assign bf = settings.body_font | default: 'inter'
     case bf
       when 'manrope'
         assign body_stack = "'Manrope', system-ui, sans-serif"
-        assign body_param = 'Manrope:wght@400;500;600'
+        assign body_key = 'manrope'
       when 'newsreader'
         assign body_stack = "'Newsreader', Georgia, serif"
-        assign body_param = 'Newsreader:opsz,wght@6..72,400;6..72,500'
+        assign body_key = 'newsreader-opsz'
       when 'source-serif'
         assign body_stack = "'Source Serif 4', Georgia, serif"
-        assign body_param = 'Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600'
+        assign body_key = 'source-serif-opsz'
       else
         assign body_stack = "'Inter', system-ui, sans-serif"
-        assign body_param = 'Inter:wght@400;500;600'
+        assign body_key = 'inter'
     endcase
-    assign font_params = head_param
-    unless body_param == head_param
-      assign font_params = head_param | append: '&family=' | append: body_param
-    endunless
 
     assign content_width = settings.content_width | default: 72
     assign font_size = settings.font_size_base | default: 17
@@ -113,10 +109,12 @@
       assign btn_tracking = '0'
     endif
   -%}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{ font_params | escape }}&display=swap">
+  {%- comment -%}
+    Fontlar platformdan gelir (`font_face`: platformun @font-face kuralları, dosyalar /_blocofy/gfonts/):
+    ziyaretçinin tarayıcısı Google'a bağlanmaz (KVKK/GDPR).
+  {%- endcomment -%}
   <style>
+{{ head_key | font_face }}{% unless body_key == head_key %}{{ body_key | font_face }}{% endunless %}
 :root{ {{ theme_css }} }
 {% render 'asset/theme.css' %}
   </style>
